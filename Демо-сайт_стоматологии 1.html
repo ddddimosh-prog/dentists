@@ -824,4 +824,13 @@ $('#cs').onchange=$('#cm').onchange=calc;calc();
 /* ---------- модель на первом экране ---------- */
 if(HAS3D){const h=live($('#hero3d'));h.set('tooth');$('#modes').onclick=e=>{const m=e.target.dataset.m;if(!m)return;h.set(m);[...$('#modes').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))}}
 else{$('.stage').hidden=true}
-</script></body></html>
+</script><!-- ФОНОВЫЕ ФОТО: выберите их в upload-photos.html и положите скачанный photos.js рядом с этим файлом. -->
+<script src="photos.js"></script>
+<script>
+/* Фото всегда стоит ПОЗАДИ содержимого раздела; поверх него полупрозрачный слой, чтобы текст читался. */
+(()=>{const P=window.SITE_PHOTOS||{};
+ ['about','services','doctors','prices','pay'].forEach(id=>{const s=document.getElementById(id);if(!s||!P[id])return;
+  const veil=id==='about'?'linear-gradient(90deg,rgba(29,21,16,.85),rgba(29,21,16,.45))':'linear-gradient(rgba(248,245,239,.8),rgba(248,245,239,.8))';
+  s.style.background=veil+',url("'+P[id]+'") center/cover no-repeat'})})();
+</script>
+</body></html>
