@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Upload section photos</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#f8f5ef;color:#231d18;max-width:640px;margin:auto;padding:24px 16px;line-height:1.5}
+.card{background:#fffdf9;border:1px solid #eadfce;border-radius:14px;padding:16px;margin-bottom:14px}
+.card b{display:block;margin-bottom:8px}.card img{display:block;width:100%;height:160px;object-fit:cover;border-radius:10px;margin-top:10px}
+button{font:inherit;cursor:pointer;border:0;border-radius:99px;padding:8px 18px;background:#eee4d6}
+#save{background:#2b77b8;color:#fff;font-weight:700;width:100%;padding:13px}
+[hidden]{display:none!important}
+</style></head><body>
+<h1>Background photos</h1>
+<ol><li>Choose a photo for any section.</li><li>Press <b>Download photos.js</b>.</li><li>Put <b>photos.js</b> in the same folder as the website file and reload the site.</li></ol>
+<p>To change photos later, open your current photos.js here first, so you keep the other photos.</p>
+<div class="card"><b>Open current photos.js (optional)</b><input type="file" id="old" accept=".js"></div>
+<div id="list"></div>
+<button id="save">Download photos.js</button>
+<p id="msg" role="status"></p>
+<script>
+const SECTIONS={about:'About (О клинике)',services:'Services (Услуги)',doctors:'Doctors (Врачи)',prices:'Prices (Цены)',pay:'Installments (Рассрочка)'};
+let photos={};const msg=t=>document.getElementById('msg').textContent=t,ui={};
+function show(id){const u=ui[id],p=photos[id];u.img.hidden=u.del.hidden=!p;if(p)u.img.src=p;else u.input.value=''}
+/* фото уменьшается до 1920 px, чтобы сайт открывался быстро */
+function shrink(file){return new Promise((ok,no)=>{const url=URL.createObjectURL(file),i=new Image();
+ i.onload=()=>{const k=Math.min(1,1920/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c.toDataURL('image/jpeg',.82))};
+ i.onerror=()=>{URL.revokeObjectURL(url);no()};i.src=url})}
+for(const [id,name] of Object.entries(SECTIONS)){const d=document.createElement('div');d.className='card';
+ d.innerHTML=`<b>${name}</b><input type="file" accept="image/*" aria-label="${name}"><img alt="" hidden><button hidden>Remove</button>`;
+ const u=ui[id]={input:d.querySelector('input'),img:d.querySelector('img'),del:d.querySelector('button')};
+ u.input.onchange=async()=>{const f=u.input.files[0];if(!f)return;try{photos[id]=await shrink(f);msg('')}catch(e){msg('This file could not be read. Try a JPG or PNG photo.')}show(id)};
+ u.del.onclick=()=>{delete photos[id];show(id)};document.getElementById('list').append(d)}
+document.getElementById('old').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ try{const t=await f.text();photos=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));Object.keys(SECTIONS).forEach(show);msg('Current photos loaded.')}catch(x){msg('This is not a photos.js file from this page.')}};
+document.getElementById('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['window.SITE_PHOTOS='+JSON.stringify(photos)+';'],{type:'text/javascript'}));a.download='photos.js';a.click();msg('photos.js downloaded.')};
+</script></body></html>
